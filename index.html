@@ -1,0 +1,803 @@
+  <script>
+    (() => {
+      const STORAGE_USERS = "word_flashcard_users_v1";
+      const STORAGE_SESSION = "word_flashcard_active_user_v1";
+      const MAX_PHOTOS = 5;
+
+      const YERYEONG_112_SEED = [
+        ["DAY 21", "assistance", "도움"], ["DAY 21", "cherish", "소중히 여기다"], ["DAY 21", "perish", "죽다, 소멸하다"],
+        ["DAY 21", "donate", "기부하다"], ["DAY 21", "endow", "기부하다"], ["DAY 21", "donor", "기부자"],
+        ["DAY 21", "short cut", "지름길, 쉬운 길"], ["DAY 21", "dead end", "막다른 길"], ["DAY 21", "crossroads", "갈림길"],
+        ["DAY 21", "be dying to", "하고 싶어 죽을 지경이다"], ["DAY 21", "end up", "결국 ~이 되다"], ["DAY 21", "rude", "무례한"],
+        ["DAY 21", "courteous", "정중한"], ["DAY 21", "comment", "말, 발언"], ["DAY 21", "observation", "관찰, 발언"],
+        ["DAY 21", "obvious", "명백한"], ["DAY 21", "plain", "명백한"], ["DAY 21", "conspicuous", "명백한"],
+        ["DAY 21", "explicit", "명백한, 뚜렷한"], ["DAY 21", "fix", "고치다"], ["DAY 21", "mend", "고치다"],
+        ["DAY 21", "correct", "수정하다"], ["DAY 21", "attractive", "매력적인"], ["DAY 21", "inviting", "매력적인"],
+        ["DAY 22", "be linked to", "과 연관되다"], ["DAY 22", "silly", "바보 같은"], ["DAY 22", "pay-off", "이득"],
+        ["DAY 22", "significant", "의미가 있는, 중요한"], ["DAY 22", "of consequence", "중요한"], ["DAY 22", "work out", "을 파악하다"],
+        ["DAY 22", "figure out", "을 파악하다"], ["DAY 22", "make sense of", "을 파악하다"], ["DAY 22", "achieve", "성취하다"],
+        ["DAY 22", "get through", "끝내다, 완수하다"], ["DAY 22", "activate", "활성화하다"], ["DAY 22", "bother", "괴롭히다"],
+        ["DAY 22", "harass", "괴롭히다"], ["DAY 22", "irritate", "괴롭히다, 짜증나게 하다"], ["DAY 22", "shortcoming", "단점"],
+        ["DAY 22", "fault", "단점"], ["DAY 22", "defect", "단점"], ["DAY 22", "drawback", "단점"],
+        ["DAY 22", "distress", "괴로움"], ["DAY 22", "be involved in", "에 참여하다"], ["DAY 22", "draw on", "에 의존하다"],
+        ["DAY 22", "process", "처리하다"],
+        ["DAY 23", "coherently", "논리적으로, 조리있게"], ["DAY 23", "goods", "물건, 제품, 상품"], ["DAY 23", "commodity", "제품, 상품"],
+        ["DAY 23", "rubbish", "쓰레기"], ["DAY 23", "observe", "말하다"], ["DAY 23", "observance", "준수"],
+        ["DAY 23", "look after", "을 관리하다, 돌보다"], ["DAY 23", "care for", "을 관리하다, 돌보다"], ["DAY 23", "keep an eye on", "을 관리하다, 돌보다"],
+        ["DAY 23", "appropriate", "알맞은, 적절한"], ["DAY 23", "complex", "복잡한"], ["DAY 23", "complicated", "복잡한"],
+        ["DAY 23", "relevant", "유의미한, 관련된"], ["DAY 23", "pointless", "무의미한"], ["DAY 23", "fundamental", "기본적인"],
+        ["DAY 23", "drop", "하락하다"], ["DAY 23", "surge", "급등, 급증"], ["DAY 23", "artificial", "인공적인"],
+        ["DAY 23", "consistently", "일관되게"], ["DAY 23", "constantly", "지속적으로"], ["DAY 23", "suffering", "괴로움"],
+        ["DAY 23", "withhold", "주지 않다, 보류하다"],
+        ["DAY 24", "shift", "옮기다, 이동시키다"], ["DAY 24", "manage", "통제하다, 관리하다"], ["DAY 24", "regulate", "통제하다, 조절하다"],
+        ["DAY 24", "restrict", "통제하다"], ["DAY 24", "direct", "통제하다"], ["DAY 24", "govern", "통제하다"],
+        ["DAY 24", "annoyed", "짜증 난"], ["DAY 24", "irritated", "짜증 난"], ["DAY 24", "go through", "겪다"],
+        ["DAY 24", "anxious", "불안한"], ["DAY 24", "assured", "확신하는"], ["DAY 24", "bored", "지루한"],
+        ["DAY 24", "tedious", "지루한"], ["DAY 24", "monotonous", "지루한"], ["DAY 24", "turn to", "에 의존하다"],
+        ["DAY 24", "look to", "에 의존하다"], ["DAY 24", "moist", "촉촉한"], ["DAY 24", "every now and then", "이따금"],
+        ["DAY 24", "keep from", "을 막다"], ["DAY 24", "prohibit", "막다"], ["DAY 24", "hinder", "막다"],
+        ["DAY 24", "take apart", "분해하다"],
+        ["DAY 25", "let in", "을 들여보내다"], ["DAY 25", "spotlight", "주목"], ["DAY 25", "ask for", "요청하다"],
+        ["DAY 25", "invite", "요청하다, 초대하다"], ["DAY 25", "permission", "허락, 허가"], ["DAY 25", "authorization", "허락, 허가"],
+        ["DAY 25", "approval", "허락, 허가"], ["DAY 25", "assent", "허락, 허가"], ["DAY 25", "refusal", "거절"],
+        ["DAY 25", "denial", "거절, 부인"], ["DAY 25", "rising", "증가하는"], ["DAY 25", "concern", "우려, 염려"],
+        ["DAY 25", "unease", "우려, 염려"], ["DAY 25", "correct", "적절한, 올바른"], ["DAY 25", "be made up of", "로 이루어지다"],
+        ["DAY 25", "consist of", "로 이루어지다"], ["DAY 25", "be comprised of", "로 이루어지다"], ["DAY 25", "element", "원소, 요소"],
+        ["DAY 25", "component", "요인, 요소"], ["DAY 25", "stand for", "을 나타내다, 대표하다"], ["DAY 25", "represent", "을 나타내다, 대표하다"],
+        ["DAY 25", "improve", "발전하다"]
+      ].map(([day, en, ko], idx) => ({
+        id: `yeryeong_${idx + 1}`,
+        day,
+        en,
+        ko
+      }));
+
+      const state = {
+        currentUser: null,
+        words: [],
+        dayFilter: "ALL",
+        queue: [],
+        activeCardId: null,
+        activeCardSnapshot: null,
+        pendingRetryCard: null,
+        isFlipped: false,
+        completedCount: 0,
+        retryCount: 0,
+        photoFiles: [],
+        ocrDrafts: []
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeAttr(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function safeReadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeWriteJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          console.error("Storage write error:", err);
+        }
+      }
+
+      async function hashPin(userId, pin) {
+        const payload = `${userId}:${pin}:단어암기플래시카드`;
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+            return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          }
+        } catch {}
+        let h = 2166136261;
+        for (let i = 0; i < payload.length; i++) {
+          h ^= payload.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return `fb_${(h >>> 0).toString(16)}`;
+      }
+
+      function isYeryeongSeedAccount(userId, pin) {
+        return String(userId || "").trim() === "예령" && String(pin || "").trim() === "1002";
+      }
+
+      function isSeedUser(userId) {
+        return String(userId || "").trim() === "예령";
+      }
+
+      function userWordsKey(userId) {
+        return `word_flashcard_words_${encodeURIComponent(userId)}`;
+      }
+
+      function setModalOpen(modalId, open) {
+        const el = $(modalId);
+        if (!el) return;
+        el.classList.toggle("is-open", open);
+        el.toggleAttribute("inert", !open);
+      }
+
+      function lockApp(locked) {
+        const gate = $("authGate");
+        const main = $("mainApp");
+        gate.classList.toggle("is-hidden", !locked);
+        gate.toggleAttribute("inert", !locked);
+        main.toggleAttribute("inert", locked);
+      }
+
+      function syncDayFilterChips() {
+        const allowSeedDays = isSeedUser(state.currentUser);
+        let activeWasHidden = false;
+        document.querySelectorAll(".chip[data-day]").forEach((btn) => {
+          const seedOnly = btn.dataset.seedOnly === "true";
+          const show = !seedOnly || allowSeedDays;
+          btn.style.display = show ? "inline-flex" : "none";
+          if (!show && btn.classList.contains("active")) {
+            activeWasHidden = true;
+          }
+        });
+        if (activeWasHidden) {
+          state.dayFilter = "ALL";
+          document.querySelectorAll(".chip[data-day]").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.day === "ALL");
+          });
+        }
+      }
+
+      function buildQueue() {
+        syncDayFilterChips();
+        const filtered = state.dayFilter === "ALL"
+          ? [...state.words]
+          : state.words.filter((w) => w.day === state.dayFilter);
+        state.queue = filtered.map((w) => w.id);
+        state.completedCount = 0;
+        state.retryCount = 0;
+        state.pendingRetryCard = null;
+        state.activeCardId = null;
+        state.activeCardSnapshot = null;
+        state.isFlipped = false;
+        ensureActiveCard();
+        renderStudy();
+      }
+
+      function ensureActiveCard() {
+        if (state.activeCardSnapshot && state.activeCardId) return;
+        if (!state.queue.length) {
+          state.activeCardId = null;
+          state.activeCardSnapshot = null;
+          return;
+        }
+        const nextId = state.queue[0];
+        const found = state.words.find((w) => w.id === nextId);
+        if (!found) {
+          state.queue.shift();
+          ensureActiveCard();
+          return;
+        }
+        state.activeCardId = found.id;
+        state.activeCardSnapshot = { ...found };
+        state.isFlipped = false;
+      }
+
+      function renderStudy() {
+        syncDayFilterChips();
+        $("currentUserBadge").textContent = state.currentUser ? `${state.currentUser}님` : "-";
+        $("restoreDefaultBtn").style.display = isSeedUser(state.currentUser) ? "inline-flex" : "none";
+
+        const remaining = state.queue.length + (state.pendingRetryCard ? 1 : 0);
+        $("statRemaining").textContent = String(remaining);
+        $("statCompleted").textContent = String(state.completedCount);
+        $("statRetry").textContent = String(state.retryCount);
+
+        const card3d = $("card3d");
+        card3d.classList.toggle("is-flipped", state.isFlipped);
+
+        const card = state.activeCardSnapshot;
+        if (!card) {
+          $("cardDay").textContent = "CUSTOM";
+          $("cardDayBack").textContent = "CUSTOM";
+          $("cardFront").textContent = state.words.length === 0 ? "등록된 단어가 0개입니다" : "이 필터의 카드를 모두 완료했어요";
+          $("cardBack").textContent = "사진으로 카드 만들기 또는 단어 관리에서 추가하세요";
+          $("cardFrontSub").textContent = "-";
+          return;
+        }
+        $("cardDay").textContent = card.day;
+        $("cardDayBack").textContent = card.day;
+        $("cardFront").textContent = card.en;
+        $("cardBack").textContent = card.ko;
+        $("cardFrontSub").textContent = card.en;
+      }
+
+      function normalizeKo(s) {
+        return String(s || "").toLowerCase().replace(/[~·(),]/g, " ").replace(/\s+/g, " ").trim();
+      }
+
+      function checkAnswer() {
+        const card = state.activeCardSnapshot;
+        if (!card) return;
+        const raw = $("answerInput").value.trim();
+        if (!raw) {
+          $("feedbackMsg").textContent = "답변을 입력해 주세요.";
+          $("feedbackMsg").className = "feedback warn";
+          return;
+        }
+        const ans = normalizeKo(raw);
+        const candidates = card.ko.split(",").map((p) => normalizeKo(p)).filter(Boolean);
+        const isCorrect = candidates.some((c) => c === ans || (ans.length >= 2 && c.includes(ans)));
+
+        if (isCorrect) {
+          state.queue = state.queue.filter((id) => id !== card.id);
+          state.pendingRetryCard = null;
+          state.activeCardId = null;
+          state.activeCardSnapshot = null;
+          state.completedCount += 1;
+          $("answerInput").value = "";
+          $("feedbackMsg").textContent = "정답입니다!";
+          $("feedbackMsg").className = "feedback ok";
+          ensureActiveCard();
+          renderStudy();
+        } else {
+          state.pendingRetryCard = { ...card };
+          state.isFlipped = true;
+          $("feedbackMsg").textContent = `오답입니다. 뜻: ${card.ko} (다음 카드를 누르면 재도전 큐에 들어갑니다)`;
+          $("feedbackMsg").className = "feedback warn";
+          renderStudy();
+        }
+      }
+
+      function markUnknownAndFlip() {
+        const card = state.activeCardSnapshot;
+        if (!card) return;
+        state.pendingRetryCard = { ...card };
+        state.isFlipped = true;
+        $("feedbackMsg").textContent = `뜻: ${card.ko} · 다음 카드를 누르면 다시 나옵니다.`;
+        $("feedbackMsg").className = "feedback warn";
+        renderStudy();
+      }
+
+      function goNextCard() {
+        if (state.pendingRetryCard) {
+          const retryId = state.pendingRetryCard.id;
+          state.queue = state.queue.filter((id) => id !== retryId);
+          state.queue.push(retryId);
+          state.retryCount += 1;
+          state.pendingRetryCard = null;
+        } else if (state.activeCardId) {
+          const curId = state.activeCardId;
+          state.queue = state.queue.filter((id) => id !== curId);
+          state.queue.push(curId);
+        }
+        state.activeCardId = null;
+        state.activeCardSnapshot = null;
+        state.isFlipped = false;
+        $("answerInput").value = "";
+        $("feedbackMsg").textContent = "";
+        ensureActiveCard();
+        renderStudy();
+      }
+
+      async function handleAuthSubmit() {
+        const userId = $("authId").value.trim();
+        const pin = $("authPin").value.trim();
+        if (!userId) {
+          $("authMsg").textContent = "아이디를 입력해 주세요.";
+          return;
+        }
+        if (!/^\d{4}$/.test(pin)) {
+          $("authMsg").textContent = "비밀번호는 숫자 4자리여야 합니다.";
+          return;
+        }
+
+        const users = safeReadJson(STORAGE_USERS, {});
+        const pinHash = await hashPin(userId, pin);
+
+        if (!users[userId]) {
+          users[userId] = { pinHash, createdAt: Date.now() };
+          safeWriteJson(STORAGE_USERS, users);
+          const seedWords = isYeryeongSeedAccount(userId, pin)
+            ? YERYEONG_112_SEED.map((w) => ({ ...w }))
+            : [];
+          safeWriteJson(userWordsKey(userId), seedWords);
+        } else if (users[userId].pinHash !== pinHash) {
+          $("authMsg").textContent = "비밀번호가 일치하지 않습니다.";
+          return;
+        }
+
+        state.currentUser = userId;
+        safeWriteJson(STORAGE_SESSION, userId);
+
+        let loaded = safeReadJson(userWordsKey(userId), null);
+        if (!Array.isArray(loaded)) {
+          loaded = isYeryeongSeedAccount(userId, pin) ? YERYEONG_112_SEED.map((w) => ({ ...w })) : [];
+          safeWriteJson(userWordsKey(userId), loaded);
+        }
+        state.words = loaded;
+        state.dayFilter = "ALL";
+        document.querySelectorAll(".chip[data-day]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.day === "ALL");
+        });
+        $("authMsg").textContent = "";
+        $("authPin").value = "";
+        lockApp(false);
+        buildQueue();
+        $("answerInput").focus();
+      }
+
+      function logout() {
+        state.currentUser = null;
+        try { localStorage.removeItem(STORAGE_SESSION); } catch {}
+        lockApp(true);
+        $("authId").focus();
+      }
+
+      function isHighlighterPixel(r, g, b) {
+        const maxC = Math.max(r, g, b);
+        const minC = Math.min(r, g, b);
+        const sat = maxC - minC;
+        if (maxC < 110 || sat < 12) return false;
+
+        const yellow = r >= g && g >= b && (r - b) > 18;
+        const mint = g >= r && g >= b && (g - r) > 10;
+        const pink = r >= b && b >= g && (r - g) > 14;
+        const sky = b >= g && g >= r && (b - r) > 14;
+        const brown = r > g && g > b && r >= 120 && r <= 235 && (r - b) >= 16 && (g - b) >= 6;
+        return yellow || mint || pink || sky || brown;
+      }
+
+      async function loadImageToCanvas(file, maxSide = 1800, enhanceContrast = false) {
+        const url = URL.createObjectURL(file);
+        try {
+          const img = new Image();
+          img.src = url;
+          await img.decode();
+          const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(1, Math.round((img.width || 1) * scale));
+          const h = Math.max(1, Math.round((img.height || 1) * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+
+          if (enhanceContrast) {
+            const frame = ctx.getImageData(0, 0, w, h);
+            const d = frame.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const boosted = Math.max(0, Math.min(255, (gray - 128) * 1.35 + 128));
+              d[i] = d[i + 1] = d[i + 2] = boosted;
+            }
+            ctx.putImageData(frame, 0, 0);
+          }
+          return canvas;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      async function renderPhotoPreviews() {
+        const grid = $("photoPreviewGrid");
+        grid.innerHTML = "";
+        for (const file of state.photoFiles) {
+          const item = document.createElement("div");
+          item.className = "photo-item";
+          const canvas = document.createElement("canvas");
+          item.appendChild(canvas);
+          grid.appendChild(item);
+
+          try {
+            const srcCanvas = await loadImageToCanvas(file, 360, false);
+            canvas.width = srcCanvas.width;
+            canvas.height = srcCanvas.height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(srcCanvas, 0, 0);
+
+            const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = frame.data;
+            for (let i = 0; i < d.length; i += 4) {
+              if (isHighlighterPixel(d[i], d[i + 1], d[i + 2])) {
+                d[i] = 250; d[i + 1] = 204; d[i + 2] = 21;
+              }
+            }
+            ctx.putImageData(frame, 0, 0);
+          } catch {}
+        }
+      }
+
+      function extractAllCandidatesFromText(rawText) {
+        const results = [];
+        const seen = new Set();
+        let currentDay = "CUSTOM";
+
+        const addRow = (en, ko) => {
+          const cleanEn = String(en || "")
+            .replace(/^\s*(?:day\s*\d+\s*[:.-]?|\d+[.)\]-]?)\s*/i, "")
+            .replace(/[|]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          const cleanKo = String(ko || "")
+            .replace(/[|]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+
+          if (!cleanEn && !cleanKo) return;
+          if (/^(day\s*\d+|custom)$/i.test(cleanEn) && !cleanKo) return;
+
+          const key = `${cleanEn.toLowerCase()}::${cleanKo}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+
+          results.push({
+            id: `ocr_${Date.now()}_${results.length}_${Math.random().toString(36).slice(2, 6)}`,
+            day: currentDay,
+            en: cleanEn,
+            ko: cleanKo
+          });
+        };
+
+        const lines = String(rawText || "")
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        let pendingEn = "";
+
+        for (const line of lines) {
+          const dayMatch = line.match(/\bDAY\s*(\d+)\b/i);
+          if (dayMatch) {
+            currentDay = `DAY ${dayMatch[1]}`;
+          }
+
+          // 한 줄 안에 "영어 뜻" 쌍이 여러 개 들어있는 표 형태도 분리
+          const multiPairs = [...line.matchAll(/([A-Za-z][A-Za-z\s'/-]{1,35}?)\s*(?:[-–—:=·\t]+|\s{2,})\s*([가-힣~·(),\s/!-]{1,45}?)(?=(?:\s+\d+[.)\]-]?\s*[A-Za-z]|\s*$))/g)];
+          if (multiPairs.length > 0) {
+            if (pendingEn) {
+              addRow(pendingEn, "");
+              pendingEn = "";
+            }
+            for (const m of multiPairs) {
+              addRow(m[1], m[2]);
+            }
+            continue;
+          }
+
+          const hasEn = /[A-Za-z]{2,}/.test(line);
+          const hasKo = /[가-힣]/.test(line);
+
+          if (hasEn && hasKo) {
+            if (pendingEn) {
+              addRow(pendingEn, "");
+              pendingEn = "";
+            }
+            const firstKoIdx = line.search(/[가-힣~]/);
+            const enPart = line.slice(0, firstKoIdx).replace(/[-–—:=·\t]+$/g, "").trim();
+            const koPart = line.slice(firstKoIdx).trim();
+            addRow(enPart, koPart);
+          } else if (hasEn) {
+            if (pendingEn) {
+              addRow(pendingEn, "");
+            }
+            pendingEn = line;
+          } else if (hasKo) {
+            if (pendingEn) {
+              addRow(pendingEn, line);
+              pendingEn = "";
+            } else {
+              addRow("", line);
+            }
+          }
+        }
+
+        if (pendingEn) {
+          addRow(pendingEn, "");
+        }
+
+        return results;
+      }
+
+      function parseWordsFromOcrText(rawText) {
+        return extractAllCandidatesFromText(rawText);
+      }
+
+      async function runOcr() {
+        if (!state.photoFiles.length) {
+          $("ocrStatus").textContent = "먼저 사진을 1~5장 선택해 주세요.";
+          $("ocrStatus").className = "feedback warn";
+          return;
+        }
+        if (!window.Tesseract) {
+          $("ocrStatus").textContent = "OCR 라이브러리를 불러오지 못했습니다. 아래 표에서 직접 입력해 주세요.";
+          $("ocrStatus").className = "feedback warn";
+          return;
+        }
+
+        $("ocrStatus").textContent = "OCR 인식 중...";
+        $("ocrStatus").className = "feedback";
+        const extracted = [];
+
+        for (let i = 0; i < state.photoFiles.length; i++) {
+          const file = state.photoFiles[i];
+          $("ocrStatus").textContent = `사진 ${i + 1}/${state.photoFiles.length} 인식 중...`;
+          try {
+            let res = await window.Tesseract.recognize(file, "eng+kor");
+            let text = String(res?.data?.text || "");
+            let parsed = extractAllCandidatesFromText(text);
+
+            if (parsed.length < 3) {
+              const enhancedCanvas = await loadImageToCanvas(file, 2000, true);
+              res = await window.Tesseract.recognize(enhancedCanvas, "eng+kor");
+              text = String(res?.data?.text || "");
+              const enhancedParsed = extractAllCandidatesFromText(text);
+              if (enhancedParsed.length > parsed.length) {
+                parsed = enhancedParsed;
+              }
+            }
+
+            extracted.push(...parsed);
+          } catch (err) {
+            console.error(err);
+          }
+        }
+
+        state.ocrDrafts = extracted.length
+          ? extracted
+          : [{ id: `ocr_${Date.now()}`, day: "CUSTOM", en: "", ko: "" }];
+        renderDraftTable();
+
+        $("ocrStatus").textContent = extracted.length
+          ? `${extracted.length}개 후보를 추출했습니다. 빈 칸(영어 또는 뜻)을 채운 뒤 저장하세요.`
+          : "인식된 글자가 없습니다. 사진을 가까이 찍거나 아래에서 직접 입력하세요.";
+        $("ocrStatus").className = extracted.length ? "feedback ok" : "feedback warn";
+      }
+
+      function renderDraftTable() {
+        const tbody = $("ocrDraftBody");
+        tbody.innerHTML = "";
+        state.ocrDrafts.forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><input data-i="${idx}" data-f="day" value="${escapeAttr(row.day || "CUSTOM")}" /></td>
+            <td><input data-i="${idx}" data-f="en" value="${escapeAttr(row.en || "")}" /></td>
+            <td><input data-i="${idx}" data-f="ko" value="${escapeAttr(row.ko || "")}" /></td>
+            <td><button class="btn btn-danger" type="button" data-del-draft="${idx}">삭제</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function saveOcrDrafts(mode) {
+        const clean = state.ocrDrafts
+          .map((r, i) => ({
+            id: r.id || `w_${Date.now()}_${i}`,
+            day: String(r.day || "CUSTOM").trim() || "CUSTOM",
+            en: String(r.en || "").trim(),
+            ko: String(r.ko || "").trim()
+          }))
+          .filter((r) => r.en && r.ko);
+
+        if (!clean.length) {
+          $("ocrStatus").textContent = "영어와 한국어 뜻이 모두 입력된 행이 없습니다.";
+          $("ocrStatus").className = "feedback warn";
+          return;
+        }
+        state.words = mode === "replace" ? clean : [...state.words, ...clean];
+        safeWriteJson(userWordsKey(state.currentUser), state.words);
+        setModalOpen("ocrModal", false);
+        buildQueue();
+      }
+
+      function renderManageTable() {
+        const tbody = $("manageBody");
+        tbody.innerHTML = "";
+        state.words.forEach((w, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><input data-m-i="${idx}" data-m-f="day" value="${escapeAttr(w.day)}" /></td>
+            <td><input data-m-i="${idx}" data-m-f="en" value="${escapeAttr(w.en)}" /></td>
+            <td><input data-m-i="${idx}" data-m-f="ko" value="${escapeAttr(w.ko)}" /></td>
+            <td><button class="btn btn-danger" type="button" data-m-del="${idx}">삭제</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function bindEvents() {
+        $("authSubmitBtn").addEventListener("click", handleAuthSubmit);
+        $("authPin").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") handleAuthSubmit();
+        });
+        $("logoutBtn").addEventListener("click", logout);
+
+        $("openOcrBtn").addEventListener("click", () => {
+          renderDraftTable();
+          setModalOpen("ocrModal", true);
+        });
+        $("openManageBtn").addEventListener("click", () => {
+          renderManageTable();
+          setModalOpen("manageModal", true);
+        });
+
+        document.addEventListener("click", (e) => {
+          const closeId = e.target?.dataset?.closeModal;
+          if (closeId) setModalOpen(closeId, false);
+          if (e.target?.classList?.contains("modal")) {
+            setModalOpen(e.target.id, false);
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            setModalOpen("ocrModal", false);
+            setModalOpen("manageModal", false);
+            return;
+          }
+          if (!mainAppIsUnlocked()) return;
+          const tag = document.activeElement?.tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA") {
+            if (e.key === "Enter" && document.activeElement.id === "answerInput") {
+              e.preventDefault();
+              checkAnswer();
+            }
+            return;
+          }
+          if (e.key.toLowerCase() === "r") {
+            state.isFlipped = !state.isFlipped;
+            renderStudy();
+          } else if (e.key === " " || (e.ctrlKey && e.key === "Enter")) {
+            e.preventDefault();
+            goNextCard();
+          }
+        });
+
+        document.querySelectorAll(".chip[data-day]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".chip[data-day]").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.dayFilter = btn.dataset.day;
+            buildQueue();
+          });
+        });
+
+        $("resetSessionBtn").addEventListener("click", buildQueue);
+        $("checkBtn").addEventListener("click", checkAnswer);
+        $("unknownBtn").addEventListener("click", markUnknownAndFlip);
+        $("flipBtn").addEventListener("click", () => {
+          state.isFlipped = !state.isFlipped;
+          renderStudy();
+        });
+        $("card3d").addEventListener("click", () => {
+          state.isFlipped = !state.isFlipped;
+          renderStudy();
+        });
+        $("nextBtn").addEventListener("click", goNextCard);
+
+        $("photoInput").addEventListener("change", async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length > MAX_PHOTOS) {
+            $("ocrStatus").textContent = `최대 ${MAX_PHOTOS}장까지만 선택할 수 있습니다. 앞 ${MAX_PHOTOS}장만 반영합니다.`;
+            $("ocrStatus").className = "feedback warn";
+          }
+          state.photoFiles = files.slice(0, MAX_PHOTOS);
+          await renderPhotoPreviews();
+        });
+
+        $("runOcrBtn").addEventListener("click", runOcr);
+        $("addDraftRowBtn").addEventListener("click", () => {
+          state.ocrDrafts.push({ id: `d_${Date.now()}`, day: "CUSTOM", en: "", ko: "" });
+          renderDraftTable();
+        });
+        $("ocrDraftBody").addEventListener("input", (e) => {
+          const i = Number(e.target.dataset.i);
+          const f = e.target.dataset.f;
+          if (!Number.isNaN(i) && f && state.ocrDrafts[i]) state.ocrDrafts[i][f] = e.target.value;
+        });
+        $("ocrDraftBody").addEventListener("click", (e) => {
+          const del = e.target.dataset.delDraft;
+          if (del !== undefined) {
+            state.ocrDrafts.splice(Number(del), 1);
+            renderDraftTable();
+          }
+        });
+        $("saveOcrAppendBtn").addEventListener("click", () => saveOcrDrafts("append"));
+        $("saveOcrReplaceBtn").addEventListener("click", () => saveOcrDrafts("replace"));
+
+        $("addWordRowBtn").addEventListener("click", () => {
+          state.words.push({ id: `w_${Date.now()}`, day: "CUSTOM", en: "", ko: "" });
+          renderManageTable();
+        });
+        $("manageBody").addEventListener("input", (e) => {
+          const i = Number(e.target.dataset.mI);
+          const f = e.target.dataset.mF;
+          if (!Number.isNaN(i) && f && state.words[i]) state.words[i][f] = e.target.value;
+        });
+        $("manageBody").addEventListener("click", (e) => {
+          const del = e.target.dataset.mDel;
+          if (del !== undefined) {
+            state.words.splice(Number(del), 1);
+            renderManageTable();
+          }
+        });
+        $("saveManageBtn").addEventListener("click", () => {
+          state.words = state.words.filter((w) => String(w.en || "").trim() && String(w.ko || "").trim());
+          safeWriteJson(userWordsKey(state.currentUser), state.words);
+          setModalOpen("manageModal", false);
+          buildQueue();
+        });
+        $("restoreDefaultBtn").addEventListener("click", () => {
+          if (!isSeedUser(state.currentUser)) return;
+          state.words = YERYEONG_112_SEED.map((w) => ({ ...w }));
+          safeWriteJson(userWordsKey(state.currentUser), state.words);
+          renderManageTable();
+          buildQueue();
+        });
+
+        $("exportJsonBtn").addEventListener("click", () => {
+          downloadFile("단어_암기_플래시카드.json", JSON.stringify(state.words, null, 2), "application/json");
+        });
+        $("exportCsvBtn").addEventListener("click", () => {
+          const rows = ["day,en,ko", ...state.words.map((w) => `"${w.day}","${String(w.en).replace(/"/g, '""')}","${String(w.ko).replace(/"/g, '""')}"`)];
+          downloadFile("단어_암기_플래시카드.csv", rows.join("\n"), "text/csv;charset=utf-8");
+        });
+        $("importJsonInput").addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (Array.isArray(parsed)) {
+              state.words = parsed.filter((w) => w && w.en && w.ko).map((w, i) => ({
+                id: w.id || `imp_${Date.now()}_${i}`,
+                day: String(w.day || "CUSTOM"),
+                en: String(w.en),
+                ko: String(w.ko)
+              }));
+              safeWriteJson(userWordsKey(state.currentUser), state.words);
+              renderManageTable();
+              buildQueue();
+            }
+          } catch {}
+        });
+      }
+
+      function mainAppIsUnlocked() {
+            return Boolean(state.currentUser) && $("authGate").classList.contains("is-hidden");
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        bindEvents();
+        const savedUser = safeReadJson(STORAGE_SESSION, null);
+        const users = safeReadJson(STORAGE_USERS, {});
+        if (savedUser && users[savedUser]) {
+          state.currentUser = savedUser;
+          state.words = safeReadJson(userWordsKey(savedUser), []);
+          lockApp(false);
+          buildQueue();
+        } else {
+          lockApp(true);
+        }
+      });
+    })();
+  </script>
+  </body>
+</html>
